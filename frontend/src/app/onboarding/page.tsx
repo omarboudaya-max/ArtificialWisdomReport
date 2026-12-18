@@ -6,7 +6,8 @@ import { SubmitButton } from "@/components/app/SubmitButton";
 
 export const metadata = { title: "Create your workspace" };
 
-export default async function Onboarding() {
+export default async function Onboarding({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
   const { supabase, user } = await getSession();
   if (!user) redirect("/login");
   const { count } = await supabase.from("memberships").select("*", { count: "exact", head: true }).eq("user_id", user.id);
@@ -26,6 +27,11 @@ export default async function Onboarding() {
             <select id="sector" name="sector" className="input">{["Financial services", "Insurance", "Healthcare", "Telecoms", "Energy", "Public sector", "Technology / SaaS", "AI developer", "Education", "Retail", "Professional services", "Other"].map((s) => <option key={s}>{s}</option>)}</select></div>
           <div><label className="label" htmlFor="country">Country</label><input id="country" name="country" className="input" placeholder="Tunisia" /></div>
         </div>
+        {error && (
+          <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm text-red-200">
+            {error === "name" ? "Enter an organization name of at least 2 characters." : "We couldn't create your workspace. Please try again in a moment."}
+          </p>
+        )}
         <SubmitButton className="btn-primary w-full py-3">Create workspace</SubmitButton>
       </form>
     </main>

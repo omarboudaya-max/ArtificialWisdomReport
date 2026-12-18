@@ -17,9 +17,12 @@ export async function createOrganization(form: FormData) {
   const { supabase, user } = await getSession();
   if (!user) redirect("/login");
   const name = str(form, "name", 120);
-  if (!name || name.length < 2) throw new Error("Organization name is required");
+  if (!name || name.length < 2) redirect("/onboarding?error=name");
   const { data, error } = await supabase.rpc("create_organization", { p_name: name, p_sector: str(form, "sector", 80), p_country: str(form, "country", 80) });
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.error("create_organization", error.code, error.message);
+    redirect("/onboarding?error=create");
+  }
   (await cookies()).set("aw_org", data as string, { path: "/", maxAge: 31536000, sameSite: "lax" });
   redirect("/app/systems/new");
 }
